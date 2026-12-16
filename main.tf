@@ -11,13 +11,11 @@ provider "aws" {
   region = "eu-central-1"
 }
 
-# 1. Ізольована мережа, 65 536 адрес
 resource "aws_vpc" "main" {
   cidr_block = "10.0.0.0/16"
   tags       = { Name = "demo-vpc" }
 }
 
-# 2. Підмережі: частини VPC по 256 адрес
 resource "aws_subnet" "public" {
   vpc_id                  = aws_vpc.main.id
   cidr_block              = "10.0.1.0/24"
@@ -31,7 +29,6 @@ resource "aws_subnet" "private" {
   tags       = { Name = "demo-private" }
 }
 
-# 3. Вихід в інтернет і маршрут до нього
 resource "aws_internet_gateway" "main" {
   vpc_id = aws_vpc.main.id
   tags   = { Name = "demo-igw" }
@@ -53,7 +50,6 @@ resource "aws_route_table_association" "public" {
   route_table_id = aws_route_table.public.id
 }
 
-# 4. Фаєрвол: вхід лише на порт 80, вихід будь-куди
 resource "aws_security_group" "web" {
   name   = "demo-web"
   vpc_id = aws_vpc.main.id
@@ -73,7 +69,6 @@ resource "aws_security_group" "web" {
   }
 }
 
-# 5. Сервер з nginx
 data "aws_ssm_parameter" "ami" {
   name = "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64"
 }
